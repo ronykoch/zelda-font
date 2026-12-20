@@ -11,10 +11,21 @@
 <body data-page="playground">
 
 <main class="pg" id="pg">
-  <div class="stage">
-    <button class="arrow" id="pgPrev" aria-label="הפוסטר הקודם">→</button>
+    <div class="posters" id="posters" aria-roledescription="קרוסלה">
+      <!-- הצהרת המעצבת -->
+      <article class="poster p-pledge" aria-label="פוסטר: הצהרת המעצבת" data-pal="5">
+        <div class="pl-v" contenteditable spellcheck="false">זלדה</div>
+          <div class="pl-it" style="left:28.33cqw;top:5.67cqw"><div class="pl-n" contenteditable spellcheck="false">01</div><div class="pl-h" contenteditable spellcheck="false">אות היא קודם כל צורה</div><p contenteditable spellcheck="false">כל צורה בעברית צריכה להרגיש נכונה גם בגודל ענק וגם בגודל קטן. המעצבת בשירות הקריאה.</p></div>
+          <div class="pl-it" style="left:5.00cqw;top:5.67cqw"><div class="pl-n" contenteditable spellcheck="false">02</div><div class="pl-h" contenteditable spellcheck="false">קוראים לפני שמעצבים</div><p contenteditable spellcheck="false">כל צורה בעברית צריכה להרגיש נכונה גם בגודל ענק וגם בגודל קטן. המעצבת בשירות הקריאה.</p></div>
+          <div class="pl-it" style="left:28.33cqw;top:26.67cqw"><div class="pl-n" contenteditable spellcheck="false">03</div><div class="pl-h" contenteditable spellcheck="false">הלבן הוא חלק מהאות</div><p contenteditable spellcheck="false">כל צורה בעברית צריכה להרגיש נכונה גם בגודל ענק וגם בגודל קטן. המעצבת בשירות הקריאה.</p></div>
+          <div class="pl-it" style="left:5.00cqw;top:26.67cqw"><div class="pl-n" contenteditable spellcheck="false">04</div><div class="pl-h" contenteditable spellcheck="false">בודקים בגדול ובקטן</div><p contenteditable spellcheck="false">כל צורה בעברית צריכה להרגיש נכונה גם בגודל ענק וגם בגודל קטן. המעצבת בשירות הקריאה.</p></div>
+          <div class="pl-it" style="left:28.33cqw;top:47.67cqw"><div class="pl-n" contenteditable spellcheck="false">05</div><div class="pl-h" contenteditable spellcheck="false">שואלים שאלות</div><p contenteditable spellcheck="false">כל צורה בעברית צריכה להרגיש נכונה גם בגודל ענק וגם בגודל קטן. המעצבת בשירות הקריאה.</p></div>
+          <div class="pl-it" style="left:5.00cqw;top:47.67cqw"><div class="pl-n" contenteditable spellcheck="false">06</div><div class="pl-h" contenteditable spellcheck="false">משאירים מקום לטעות</div><p contenteditable spellcheck="false">כל צורה בעברית צריכה להרגיש נכונה גם בגודל ענק וגם בגודל קטן. המעצבת בשירות הקריאה.</p></div>
+        <h1 class="pl-big" contenteditable spellcheck="false">הצהרת<br>המעצבת</h1>
+        <div class="pl-low" contenteditable spellcheck="false">גופן</div>
+        <div class="pl-logo" contenteditable spellcheck="false">זלדה<br>סטודיו<br>לאותיות</div>
+      </article>
 
-    <div class="posters" id="posters">
       <!-- 1 · big type -->
       <article class="poster p-type" aria-label="פוסטר 1: טיפוגרפיה גדולה" data-pal="0">
         <header class="p-top">
@@ -37,7 +48,7 @@
       </article>
 
       <!-- 2 · manifesto -->
-      <article class="poster p-man" aria-label="פוסטר 2: עמודות וטקסט רץ" data-pal="1" hidden>
+      <article class="poster p-man" aria-label="פוסטר 2: עמודות וטקסט רץ" data-pal="1">
         <span class="m-yr" contenteditable spellcheck="false">גיליון 01</span>
         <div class="m-hd">
           <h1 class="m-t" contenteditable spellcheck="false">המניפסט<br>שלא נגמר*</h1>
@@ -51,7 +62,7 @@
       </article>
 
       <!-- 3 · schedule -->
-      <article class="poster p-tbl" aria-label="פוסטר 3: טבלה ומידע" data-pal="2" hidden>
+      <article class="poster p-tbl" aria-label="פוסטר 3: טבלה ומידע" data-pal="2">
         <div class="t-hero">
           <h1 class="t-t" contenteditable spellcheck="false">בית<br>לריקוד</h1>
           <p class="t-s" contenteditable spellcheck="false">סטודיו לריקוד לכל הגילים, החל מגיל 5</p>
@@ -66,12 +77,9 @@
       </article>
     </div>
 
-    <button class="arrow" id="pgNext" aria-label="הפוסטר הבא">←</button>
-  </div>
-
   <div class="dock" id="dock">
     <div class="ctx">
-      <p class="hint" id="pgHint">הקליקו על טקסט כדי לכתוב. סמנו מילה כדי לשנות לה משקל.</p>
+      <p class="hint" id="pgHint">כתבו על הפוסטר. סמנו מילה כדי לשנות לה משקל.</p>
       <div class="weights" id="pgWeights" hidden role="group" aria-label="משקל לטקסט המסומן">
         <button data-w="200" style="font-weight:200">אקסטרה לייט</button>
         <button data-w="300" style="font-weight:300">לייט</button>
@@ -79,13 +87,13 @@
         <button data-w="700" style="font-weight:700">בולד</button>
       </div>
     </div>
+    <div class="steps" id="pgSteps" role="tablist" aria-label="בחירת פוסטר"></div>
     <div class="tools">
       <div class="swatches" id="pgSw" role="group" aria-label="צבע הפוסטר"></div>
       <button class="chip" id="pgSs01" aria-pressed="false">ד׳ חלופית</button>
       <button class="chip" id="pgReset">איפוס</button>
     </div>
   </div>
-  <p class="count" id="pgCount" dir="ltr">1 / 3</p>
 </main>
 
 <script src="js/common.js"></script>

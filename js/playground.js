@@ -10,7 +10,9 @@
     ["#f2bc1b", "#151412"],   // ink on yellow
     ["#151412", "#f4f1ea"],   // cream on ink
     ["#f3d6cc", "#7a1f12"],   // brick on pink
+    ["#ecea9c", "#111111"],   // ink on pale yellow
   ];
+  posters.forEach((p) => (p.dataset.pal0 = p.dataset.pal));
   const weights = $("#pgWeights"), hint = $("#pgHint"), sw = $("#pgSw");
   let cur = 0, mark = null;
 
@@ -22,6 +24,7 @@
     btn.addEventListener("click", () => setPal(i));
     sw.append(btn);
   });
+  const paint = (p, i) => { p.style.setProperty("--bg", PALS[i][0]); p.style.setProperty("--fg", PALS[i][1]); };
   function setPal(i) {
     const p = posters[cur];
     p.dataset.pal = i;
@@ -29,18 +32,45 @@
     [...sw.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
   }
 
-  // ── switching posters ──
+  // ── carousel: centre poster in focus, neighbours smaller at the sides, stepper dots ──
+  const box = $("#posters"), steps = $("#pgSteps");
+  posters.forEach((p, i) => {
+    const d = document.createElement("button");
+    d.setAttribute("role", "tab"); d.setAttribute("aria-label", p.getAttribute("aria-label"));
+    d.addEventListener("click", () => show(i));
+    steps.append(d);
+    p.addEventListener("click", () => { if (i !== cur) show(i); });
+  });
+  function layout() {
+    const H = Math.max(240, box.clientHeight - 8);
+    box.style.setProperty("--H", H + "px");
+    const gap = Math.max(20, H * .05), S = .78;
+    const n = posters.length;
+    const off = (i) => { let d = (i - cur) % n; if (d > n / 2) d -= n; if (d < -n / 2) d += n; return d; };   // loops: neighbours on both sides
+    const at = (i) => posters[((i % n) + n) % n];
+    posters.forEach((p, i) => {
+      const d = off(i), k = Math.abs(d), sc = d ? S : 1;
+      let x = 0;   // distance from the centre to this poster's centre
+      for (let j = 1; j <= k; j++) {
+        const a = at(cur + Math.sign(d) * (j - 1)), b = at(cur + Math.sign(d) * j);
+        x += a.offsetWidth * (j === 1 ? 1 : S) / 2 + b.offsetWidth * S / 2 + gap;
+      }
+      // RTL: the next poster waits on the left
+      p.style.transform = `translate(calc(-50% + ${(-Math.sign(d) * x).toFixed(1)}px), -50%) scale(${sc})`;
+      p.style.opacity = k === 0 ? 1 : k === 1 ? .5 : 0;
+      p.classList.toggle("cur", k === 0);
+      p.classList.toggle("far", k > 1);
+    });
+  }
   function show(i) {
     closeSel();
-    cur = (i + posters.length) % posters.length;
-    posters.forEach((p, j) => (p.hidden = j !== cur));
-    $("#pgCount").textContent = `${cur + 1} / ${posters.length}`;
+    cur = ((i % posters.length) + posters.length) % posters.length;
+    [...steps.children].forEach((d, j) => d.setAttribute("aria-selected", j === cur));
     setPal(+posters[cur].dataset.pal);
     $("#pgSs01").setAttribute("aria-pressed", posters[cur].classList.contains("ss01"));
+    layout();
   }
-  // RTL: the left arrow moves forward
-  $("#pgNext").addEventListener("click", () => show(cur + 1));
-  $("#pgPrev").addEventListener("click", () => show(cur - 1));
+  addEventListener("resize", layout);
   addEventListener("keydown", (e) => {
     if (document.activeElement && document.activeElement.isContentEditable) return;
     if (e.key === "ArrowLeft") show(cur + 1);
@@ -80,7 +110,6 @@
     weights.hidden = false; hint.hidden = true;
     syncWeights();
   }
-  const box = $("#posters");
   box.addEventListener("mouseup", () => setTimeout(onSelect));
   box.addEventListener("keyup", (e) => e.shiftKey && onSelect());
   box.addEventListener("touchend", () => setTimeout(onSelect, 350));
@@ -103,9 +132,11 @@
     closeSel();
     const p = posters[cur];
     p.innerHTML = originals[cur]; p.classList.remove("ss01");
-    p.dataset.pal = [0, 1, 2][cur] ?? 0;
+    p.dataset.pal = p.dataset.pal0;
     show(cur);
   });
 
+  posters.forEach((p) => paint(p, +p.dataset.pal));
+  document.fonts.ready.then(() => { layout(); requestAnimationFrame(() => box.classList.add("ready")); });
   show(0);
 })();
