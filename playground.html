@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>פלייגראונד — זלדה</title>
+  <link rel="preload" href="fonts/Zelda-VF.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/playground.css">
+</head>
+<body data-page="playground">
+
+<main class="pg" id="pg">
+  <div class="stage">
+    <button class="arrow" id="pgPrev" aria-label="הפוסטר הקודם">→</button>
+
+    <div class="posters" id="posters">
+      <!-- 1 · big type -->
+      <article class="poster p-type" aria-label="פוסטר 1: טיפוגרפיה גדולה" data-pal="0">
+        <header class="p-top">
+          <div><div class="p-brand" contenteditable spellcheck="false">זלדה</div><div class="p-tag" contenteditable spellcheck="false">פונט עברי וריאבלי</div></div>
+          <div class="p-small" contenteditable spellcheck="false">פחות רעש.<br>יותר משמעות.<br>אות אחת בכל פעם.</div>
+        </header>
+        <div class="p-body">
+          <h1 class="p-big" contenteditable spellcheck="false">תחשבו<br>פחות.<br>תכתבו<br>יותר.</h1>
+          <ul class="p-notes">
+            <li contenteditable spellcheck="false">ארבעה משקלים<br>ציר אחד רציף.</li>
+            <li contenteditable spellcheck="false">מכותרת ענקית<br>ועד פסקה קטנה.</li>
+            <li contenteditable spellcheck="false">עברית שנכתבה<br>בשביל המסך.</li>
+          </ul>
+        </div>
+        <footer class="p-foot">
+          <div><div class="p-cta" contenteditable spellcheck="false">נסו את זלדה</div><div class="p-tag" contenteditable spellcheck="false">מ־200 ועד 700</div></div>
+          <span class="p-div" aria-hidden="true"></span>
+          <div class="p-cta" contenteditable spellcheck="false">כתבו משהו.</div>
+        </footer>
+      </article>
+
+      <!-- 2 · manifesto -->
+      <article class="poster p-man" aria-label="פוסטר 2: עמודות וטקסט רץ" data-pal="1" hidden>
+        <span class="m-yr" contenteditable spellcheck="false">גיליון 01</span>
+        <div class="m-hd">
+          <h1 class="m-t" contenteditable spellcheck="false">המניפסט<br>שלא נגמר*</h1>
+          <div class="m-side" contenteditable spellcheck="false">מה שאני מאמינה בו.<br>מה שחשוב לי בעיצוב.<br>איך אני רוצה לעבוד.</div>
+        </div>
+        <div class="m-cols">
+          <div class="m-col"><div class="m-n" contenteditable spellcheck="false">01.</div><h2 contenteditable spellcheck="false">חפשו<br>השראה.</h2><p contenteditable spellcheck="false">צאו מהגבולות. הכירו אותם ולכו קצת מעבר. אל תפחדו להישאר ערים כשהרעיון מגיע. חפשו השראה בדברים הקטנים של כל יום, והעריכו עבודה של אחרים.</p></div>
+          <div class="m-col"><div class="m-n" contenteditable spellcheck="false">02.</div><h2 contenteditable spellcheck="false">עצבו<br>באמפתיה.</h2><p contenteditable spellcheck="false">כולנו בני אדם. הקשיבו לסיפורים, עבדו יחד, והבינו מה העיצוב שלכם עושה בעולם. השאירו את האגו בצד ותמשיכו ללמוד כל הזמן.</p></div>
+          <div class="m-col"><div class="m-n" contenteditable spellcheck="false">03.</div><h2 contenteditable spellcheck="false">שמרו<br>על הקול.</h2><p contenteditable spellcheck="false">פחות זה יותר. עשו פחות, אבל טוב יותר. מצאו את הסגנון שלכם והיו גאים בו. הכירו את הכלים, תרגלו את הבסיס, וזכרו בשביל מה התחלתם.</p></div>
+        </div>
+      </article>
+
+      <!-- 3 · schedule -->
+      <article class="poster p-tbl" aria-label="פוסטר 3: טבלה ומידע" data-pal="2" hidden>
+        <div class="t-hero">
+          <h1 class="t-t" contenteditable spellcheck="false">בית<br>לריקוד</h1>
+          <p class="t-s" contenteditable spellcheck="false">סטודיו לריקוד לכל הגילים, החל מגיל 5</p>
+        </div>
+        <div class="t-rows">
+          <div class="t-r"><span contenteditable spellcheck="false">גילאי 5–7<br>מתחילים</span><b contenteditable spellcheck="false">היפ־הופ<br>ג׳אז פאנק</b><span contenteditable spellcheck="false">שלישי<br>חמישי</span><span contenteditable spellcheck="false">18:00</span><span contenteditable spellcheck="false">הרצל 11</span></div>
+          <div class="t-r"><span contenteditable spellcheck="false">גילאי 6–9<br>מתחילים</span><b contenteditable spellcheck="false">היפ־הופ<br>דאנסהול</b><span contenteditable spellcheck="false">שני<br>רביעי</span><span contenteditable spellcheck="false">18:00</span><span contenteditable spellcheck="false">הרצל 11</span></div>
+          <div class="t-r"><span contenteditable spellcheck="false">גילאי 10–15<br>מתקדמים</span><b contenteditable spellcheck="false">ג׳אז פאנק<br>דאנסהול</b><span contenteditable spellcheck="false">שלישי<br>חמישי</span><span contenteditable spellcheck="false">17:00</span><span contenteditable spellcheck="false">הרצל 11</span></div>
+          <div class="t-r"><span contenteditable spellcheck="false">גילאי 16+<br>מתחילים</span><b contenteditable spellcheck="false">עקבים</b><span contenteditable spellcheck="false">שלישי<br>חמישי</span><span contenteditable spellcheck="false">19:00</span><span contenteditable spellcheck="false">הרצל 11</span></div>
+          <div class="t-r"><span contenteditable spellcheck="false">גילאי 16+<br>מתקדמים</span><b contenteditable spellcheck="false">עקבים</b><span contenteditable spellcheck="false">שני<br>רביעי</span><span contenteditable spellcheck="false">19:30</span><span contenteditable spellcheck="false">בלפור 12</span></div>
+        </div>
+      </article>
+    </div>
+
+    <button class="arrow" id="pgNext" aria-label="הפוסטר הבא">←</button>
+  </div>
+
+  <div class="dock" id="dock">
+    <div class="ctx">
+      <p class="hint" id="pgHint">הקליקו על טקסט כדי לכתוב. סמנו מילה כדי לשנות לה משקל.</p>
+      <div class="weights" id="pgWeights" hidden role="group" aria-label="משקל לטקסט המסומן">
+        <button data-w="200" style="font-weight:200">אקסטרה לייט</button>
+        <button data-w="300" style="font-weight:300">לייט</button>
+        <button data-w="400" style="font-weight:400">רגולר</button>
+        <button data-w="700" style="font-weight:700">בולד</button>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="swatches" id="pgSw" role="group" aria-label="צבע הפוסטר"></div>
+      <button class="chip" id="pgSs01" aria-pressed="false">ד׳ חלופית</button>
+      <button class="chip" id="pgReset">איפוס</button>
+    </div>
+  </div>
+  <p class="count" id="pgCount" dir="ltr">1 / 3</p>
+</main>
+
+<script src="js/common.js"></script>
+<script src="js/playground.js"></script>
+</body>
+</html>

@@ -1,39 +1,83 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>דף בדיקה</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #f5f6f8;
-      color: #222;
-    }
-    .card {
-      background: #fff;
-      padding: 40px 48px;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,.08);
-      text-align: center;
-    }
-    h1 { margin: 0 0 8px; font-size: 28px; }
-    p { margin: 4px 0; color: #555; }
-    .ok { color: #00a86b; font-weight: 600; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>זלדה — פונט עברי וריאבלי</title>
+  <meta name="description" content="זלדה — פונט עברי וריאבלי, משקל 200 עד 700.">
+  <link rel="preload" href="fonts/Zelda-VF.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/home.css">
 </head>
-<body>
-  <div class="card">
-    <h1>דף בדיקה ✅</h1>
-    <p class="ok">הפריסה ל-Netlify עבדה</p>
-    <p>נטען ב: <span id="t"></span></p>
-  </div>
-  <script>
-    document.getElementById('t').textContent = new Date().toLocaleString('he-IL');
-  </script>
+<body data-page="home">
+
+<main>
+  <!-- ───── Hero: live skeleton + sticker trail ───── -->
+  <section class="hero" id="hero" aria-label="זלדה">
+    <div class="hero-word">
+      <svg class="skel" id="heroSvg" role="img" aria-label="השלד של המילה"></svg>
+      <input class="hero-input" id="heroInput" value="זלדה" maxlength="40" dir="rtl" autocomplete="off" spellcheck="false" aria-label="הקלידו מילה כדי לראות את השלד שלה">
+    </div>
+    <div class="trail" id="trail" aria-hidden="true"></div>
+    <div class="hero-meta">
+      <div class="t"><span>זלדה</span><span>משקל <output id="heroWOut">400</output></span></div>
+      <input class="slider" type="range" id="heroW" min="200" max="700" step="1" value="400" aria-label="משקל">
+    </div>
+  </section>
+
+  <!-- ───── Tester: title / short / long ───── -->
+  <section class="tester" id="tester" aria-labelledby="testerTitle">
+    <div class="tester-in">
+      <div class="head">
+        <h2 id="testerTitle">טסטר</h2>
+        <p>כל הטקסטים ניתנים לעריכה. סמנו מילה כדי לשנות רק אותה.</p>
+        <span class="sp"></span>
+        <div class="chips">
+          <button class="chip" id="tSs01" aria-pressed="false">ד׳ חלופית</button>
+          <button class="chip" id="tReset">איפוס</button>
+        </div>
+      </div>
+      <div id="tRows"></div>
+    </div>
+    <div class="pop" id="tPop" hidden>
+      <div class="t"><span>משקל לטקסט המסומן</span><output id="tPopOut">400</output></div>
+      <input class="slider" type="range" id="tPopW" min="200" max="700" step="1" aria-label="משקל לטקסט המסומן">
+    </div>
+  </section>
+
+  <!-- ───── Glyphs ───── -->
+  <section class="glyphs" id="glyphs" aria-labelledby="glyphsTitle">
+    <div class="head">
+      <h2 id="glyphsTitle">תווים</h2>
+      <div class="ctl">
+        <div class="seg" id="gMaster" role="group" aria-label="משקל"></div>
+        <button class="toggle" id="gSkel" aria-pressed="true">הצג שלד <span class="tg"></span></button>
+      </div>
+    </div>
+    <div class="body">
+      <figure class="stage">
+        <svg class="skel" id="gSvg" role="img" aria-label="תצוגת אות"></svg>
+        <figcaption class="info">
+          <p><span>אות</span><b id="gName"></b></p>
+          <p><span>רוחב</span><b id="gWidth"></b></p>
+          <p><span>נקודות</span><b id="gNodes"></b></p>
+          <p class="drag-hint" id="gHint">אפשר לגרור נקודה</p>
+        </figcaption>
+      </figure>
+      <div id="gGroups"></div>
+    </div>
+  </section>
+
+  <!-- ───── CTA ───── -->
+  <section class="cta" aria-labelledby="ctaTitle">
+    <a class="cta-in" href="playground.html">
+      <h2 id="ctaTitle">רוצה לראות את זלדה בפעולה?</h2>
+      <span class="go">לפלייגראונד <span aria-hidden="true">←</span></span>
+    </a>
+  </section>
+</main>
+
+<script src="data/glyphs.js"></script>
+<script src="js/common.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>
