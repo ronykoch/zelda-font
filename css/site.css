@@ -166,7 +166,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
 .glyph-stage .node { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: grab; }
 .glyph-stage .node.on { fill: var(--ink); }
 .glyph-stage .node.off { fill: var(--paper); stroke: var(--muted); }
-.glyph-stage .node:hover, .glyph-stage .node.active { fill: #ff4a1c; stroke: #ff4a1c; }
+.glyph-stage .node:hover, .glyph-stage .node.active { fill: #fa7777; stroke: #fa7777; }
 .glyph-stage .hit { fill: transparent; cursor: grab; }
 .glyph-stage.dragging, .glyph-stage.dragging * { cursor: grabbing !important; }
 .glyph-stage .skeleton { display: none; }

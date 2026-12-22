@@ -6,7 +6,7 @@
   const originals = posters.map((p) => p.innerHTML);
   const PALS = [
     ["#f6f6f2", "#1f36b8"],   // blue on white
-    ["#fbf9f4", "#ff4a1c"],   // red on cream
+    ["#fa7777", "#151412"],   // ink on pink (site colour)
     ["#f2bc1b", "#151412"],   // ink on yellow
     ["#151412", "#f4f1ea"],   // cream on ink
     ["#f3d6cc", "#7a1f12"],   // brick on pink
