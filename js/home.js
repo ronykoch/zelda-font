@@ -51,11 +51,18 @@
   const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; };
 
   // Draw: baseline + top line, fill, outline, handles, nodes. Returns update() for redraws.
+  // Shows the letter as it is seen: only its outer outline (overlapping parts are merged by a mask),
+  // and only the points on that outline; points buried inside the fill are hidden.
+  let maskN = 0;
   function drawSkeleton(svg, m, { x0, x1, unitPx, nodeSize = 8, hit = true }) {
     svg.textContent = "";
     for (const y of [0, CAP]) el("line", { class: "metric", x1: x0, x2: x1, y1: -y, y2: -y }, svg);
+    const id = "skm" + ++maskN;
+    const mask = el("mask", { id, maskUnits: "userSpaceOnUse", x: -1e5, y: -1e5, width: 2e5, height: 2e5 }, el("defs", {}, svg));
+    el("rect", { x: -1e5, y: -1e5, width: 2e5, height: 2e5, fill: "#fff" }, mask);
+    const hole = el("path", { fill: "#000" }, mask);
     const fill = el("path", { class: "fill" }, svg);
-    const line = el("path", { class: "line" }, svg);
+    const line = el("path", { class: "line", mask: `url(#${id})` }, svg);
     const hg = el("g", {}, svg);
     const handles = [];
     for (const s of m.segs) if (s[0] === "C") handles.push([s[4], s[1]], [s[3], s[2]]);
@@ -70,11 +77,21 @@
       g._p = p;
       return g;
     });
+    // a point is buried when every spot just around it is inside the filled letter
+    const pt = new DOMPoint();
+    const inside = (x, y) => { pt.x = x; pt.y = -y; return fill.isPointInFill(pt); };
+    const RING = [...Array(8)].map((_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
+    const buried = (p) => RING.every(([cx, cy]) => inside(p.x + cx * 4, p.y + cy * 4));
     function update() {
       const d = pathD(m.segs);
-      fill.setAttribute("d", d); line.setAttribute("d", d);
-      handles.forEach(([a, b], i) => { hl[i].setAttribute("x1", a.x); hl[i].setAttribute("y1", -a.y); hl[i].setAttribute("x2", b.x); hl[i].setAttribute("y2", -b.y); });
-      dots.forEach((g) => g.setAttribute("transform", `translate(${g._p.x} ${-g._p.y})`));
+      fill.setAttribute("d", d); line.setAttribute("d", d); hole.setAttribute("d", d);
+      const hide = new Set(m.pts.filter((p) => p.kind === "on" && buried(p)));
+      for (const p of hide) p.kids.forEach((k) => hide.add(k));
+      handles.forEach(([a, b], i) => {
+        hl[i].setAttribute("x1", a.x); hl[i].setAttribute("y1", -a.y); hl[i].setAttribute("x2", b.x); hl[i].setAttribute("y2", -b.y);
+        hl[i].classList.toggle("in", hide.has(a));
+      });
+      dots.forEach((g) => { g.setAttribute("transform", `translate(${g._p.x} ${-g._p.y})`); g.classList.toggle("in", hide.has(g._p)); });
     }
     update();
     return { update, dots };
@@ -258,7 +275,7 @@
     gSk = drawSkeleton(gSvg, gModel, { x0: -40, x1: W + 40, unitPx, nodeSize: 7 });
     $("#gName").textContent = (HE[cur.char] || cur.char) + (cur.alt ? " חלופית" : "");
     $("#gWidth").textContent = Math.round(g.w);
-    $("#gNodes").textContent = gModel.pts.length;
+    $("#gNodes").textContent = gSk.dots.filter((d) => !d.classList.contains("in")).length;
     bindDrag();
   }
   const flip = (btn, cls, invert) => btn.addEventListener("click", () => {

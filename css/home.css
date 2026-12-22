@@ -58,8 +58,9 @@ button, input, select { font: inherit; color: inherit; }
 /* ── skeleton drawing ── */
 .skel .metric { stroke: var(--ink); stroke-opacity: .14; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .skel .fill { fill: var(--ink); fill-opacity: .05; transition: fill-opacity .3s, fill .3s; }
-.skel .line { fill: none; stroke: var(--ink); stroke-width: 1.3; vector-effect: non-scaling-stroke; }
-.skel .h { stroke: var(--ink); stroke-opacity: .28; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.skel .line { fill: none; stroke: var(--ink); stroke-width: 2.6; vector-effect: non-scaling-stroke; }  /* the mask hides the inner half: 1.3 shows */
+.skel .in { display: none; }
+.skel .h { stroke: var(--ink); stroke-opacity: .18; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .skel .off { fill: var(--paper); stroke: var(--ink); stroke-opacity: .55; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .skel .on { fill: var(--ink); }
 .skel .line, .skel .h, .skel .node { transition: opacity .25s; }
@@ -94,7 +95,7 @@ button, input, select { font: inherit; color: inherit; }
 .glyphs .skel .metric { stroke: var(--red); stroke-opacity: .75; }
 .glyphs .skel .on { fill: var(--red); }
 .glyphs .skel .off { fill: var(--paper); stroke: var(--red); stroke-opacity: 1; }
-.glyphs .skel .h { stroke: var(--red); stroke-opacity: .45; }
+.glyphs .skel .h { stroke: var(--red); stroke-opacity: .3; }
 .glyphs.solid .skel .fill { fill-opacity: 1; }
 .glyphs.solid .skel .line, .glyphs.solid .skel .h, .glyphs.solid .skel .node { opacity: 0; pointer-events: none; }
 #gGroups { min-width: 0; }
