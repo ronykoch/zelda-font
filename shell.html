@@ -22,7 +22,7 @@
     .veil { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 50;
       -webkit-backdrop-filter: blur(22px) saturate(1.15); backdrop-filter: blur(22px) saturate(1.15);
       background: radial-gradient(120% 90% at 50% 50%, rgba(43, 42, 40, .18) 0%, rgba(43, 42, 40, .55) 70%, rgba(30, 29, 27, .75) 100%); }
-    .veil.hit { pointer-events: auto; cursor: zoom-out; }
+    .veil.hit { pointer-events: auto; cursor: grab; }
     .close { position: absolute; top: 14px; left: var(--pad); z-index: 70; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(244, 241, 234, .35); background: none; color: var(--paper); font-size: 22px; line-height: 1; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s; }
     .close.show { opacity: 1; pointer-events: auto; }
     .close::before, .close::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.4px; background: currentColor; }
@@ -87,35 +87,41 @@
     [...steps.children].forEach((d, j) => d.setAttribute("aria-selected", j === cur));
     veil.classList.toggle("hit", focus >= 0); closeBtn.classList.toggle("show", focus >= 0);
     cards.forEach((c, j) => c.el.classList.toggle("on", j === focus));
-    hint.textContent = focus >= 0 ? "חצים כדי לעבור · ‏Esc או לחיצה בצד כדי לחזור" : "גררו או גללו כדי לעבור · לחצו על עיצוב כדי להתמקד";
+    hint.textContent = focus >= 0 ? "גררו, גללו או לחצו על העיצוב הבא · לחיצה במקום ריק יוצאת" : "גררו או גללו כדי לעבור · לחצו על עיצוב כדי להתמקד";
   }
 
   // ── input: click, drag, wheel, keys ──
   let drag = null, wheelT = 0;
+  // which card is under the pointer (the veil sits on top in focus mode, so test by position)
+  function cardAt(x, y) {
+    const order = cards.map((c, i) => [i, +c.el.style.zIndex || 0]).sort((a, b) => b[1] - a[1]);
+    for (const [i] of order) { const r = cards[i].el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && +cards[i].el.style.opacity !== 0) return i; }
+    return -1;
+  }
+  const step = () => (focus >= 0 ? W * .44 : base * .9);      // drag distance for one design
   space.addEventListener("pointerdown", (e) => {
     if (e.target === closeBtn) return;
-    drag = { x: e.clientX, start: target, moved: false, card: e.target.closest(".card") };
+    drag = { x: e.clientX, start: target, moved: false, card: cardAt(e.clientX, e.clientY) };
     space.setPointerCapture(e.pointerId);
   });
   space.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 6) { drag.moved = true; space.classList.add("dragging"); }
-    if (drag.moved && focus < 0) target = drag.start + dx / (base * .9);   // RTL: drag right brings the next one
+    if (drag.moved) target = drag.start + dx / step();          // RTL: drag right brings the next one
   });
   space.addEventListener("pointerup", () => {
     if (!drag) return;
     space.classList.remove("dragging");
-    if (drag.moved) { if (focus < 0) target = Math.round(target); else if (Math.abs(target - drag.start) < .01) {} }
-    else if (drag.card) { const i = cards.findIndex((c) => c.el === drag.card); if (i !== focus) setFocus(i); }
-    else if (focus >= 0) setFocus(-1);
+    if (drag.moved) { target = Math.round(target); if (focus >= 0) focus = ((target % n) + n) % n; }
+    else if (drag.card >= 0) { if (drag.card !== focus) setFocus(drag.card); }   // a design at the side: straight to it
+    else if (focus >= 0) setFocus(-1);                                           // empty space: back to all
     drag = null; sync();
   });
   space.addEventListener("wheel", (e) => {
     e.preventDefault();
-    if (focus >= 0) return;
-    target += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY) / 500;
-    clearTimeout(wheelT); wheelT = setTimeout(() => { target = Math.round(target); sync(); }, 140);
+    target += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY) / (focus >= 0 ? 900 : 500);
+    clearTimeout(wheelT); wheelT = setTimeout(() => { target = Math.round(target); if (focus >= 0) focus = ((target % n) + n) % n; sync(); }, 140);
   }, { passive: false });
   closeBtn.addEventListener("click", () => setFocus(-1));
   addEventListener("keydown", (e) => {
@@ -139,7 +145,8 @@
       c.f += ((i === focus ? 1 : 0) - c.f) * ease(6.5);
       const d = wrap(i - pos), ad = Math.abs(d);
       // resting place on the carousel: RTL, the next design waits on the left
-      let x = -d * gap * (1 + veilA * .12), y = 0, r = 0, s = 1 - Math.min(ad, 3) * .07;
+      // in focus the neighbours move out to peek in from the edges, ready to be clicked
+      let x = -d * (gap + (W * .44 - gap) * veilA), y = 0, r = 0, s = 1 - Math.min(ad, 3) * .07;
       if (!still) {                                              // drifting in space, calmer while something is in focus
         const calm = 1 - veilA * .85;
         y += Math.sin(t * .55 + c.phase) * base * .025 * calm;
@@ -148,7 +155,7 @@
       }
       s *= 1 - veilA * .06 * (1 - c.f);
       // in focus: to the centre, large, straight
-      const big = Math.min((H * .84) / c.h, (W * .7) / c.w);
+      const big = Math.min((H * .82) / c.h, (W * .5) / c.w);
       x *= 1 - c.f; y *= 1 - c.f; r *= 1 - c.f;
       s = s + (big - s) * c.f;
       c.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`;
