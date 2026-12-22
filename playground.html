@@ -7,118 +7,166 @@
   <link rel="preload" href="fonts/Zelda-VF.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/home.css?v=4">
   <link rel="stylesheet" href="css/playground.css?v=4">
+  <style>
+    /* Shell prototype: placeholder rectangles only. Motion is driven by one animation loop. */
+    .shell { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+    .space { position: relative; min-height: 0; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+    .space.dragging { cursor: grabbing; }
+    .card { position: absolute; left: 50%; top: 50%; border-radius: 6px; will-change: transform; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 18px; color: rgba(21, 20, 18, .7);
+      box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .12); }
+    .card b { font-size: 22px; font-weight: 700; }
+    .card span { font-size: 14px; }
+    .card.on { cursor: default; }
+    /* the blur: one soft layer between the design in focus and everything behind it */
+    .veil { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 50;
+      -webkit-backdrop-filter: blur(22px) saturate(1.15); backdrop-filter: blur(22px) saturate(1.15);
+      background: radial-gradient(120% 90% at 50% 50%, rgba(43, 42, 40, .18) 0%, rgba(43, 42, 40, .55) 70%, rgba(30, 29, 27, .75) 100%); }
+    .veil.hit { pointer-events: auto; cursor: grab; }
+    .close { position: absolute; top: 14px; left: var(--pad); z-index: 70; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(244, 241, 234, .35); background: none; color: var(--paper); font-size: 22px; line-height: 1; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s; }
+    .close.show { opacity: 1; pointer-events: auto; }
+    .close::before, .close::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.4px; background: currentColor; }
+    .close::before { transform: translate(-50%, -50%) rotate(45deg); }
+    .close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+  </style>
 </head>
 <body data-page="playground">
 
-<main class="pg" id="pg">
-  <div class="room" id="stage">
-
-    <!-- הצהרת המעצבת -->
-    <article class="piece p-pledge" data-name="פוסטר" data-w="400" data-rest="46,46,74">
-      <div class="pl-v" contenteditable spellcheck="false">זלדה</div>
-      <div class="pl-it" style="left:28.33cqw;top:5.67cqw"><div class="pl-n" contenteditable spellcheck="false">01</div><div class="pl-h" contenteditable spellcheck="false">אות היא קודם כל צורה</div><p contenteditable spellcheck="false">לפני שהיא צליל או מילה, אות היא כתם על הדף: קו, חלל ומשקל שצריכים להיות באיזון.</p></div>
-      <div class="pl-it" style="left:5.00cqw;top:5.67cqw"><div class="pl-n" contenteditable spellcheck="false">02</div><div class="pl-h" contenteditable spellcheck="false">קוראים לפני שמעצבים</div><p contenteditable spellcheck="false">מתחילים מהטקסט עצמו: מי יקרא אותו, באיזה גודל ובאיזה מצב. רק אחר כך בוחרים צורה.</p></div>
-      <div class="pl-it" style="left:28.33cqw;top:26.67cqw"><div class="pl-n" contenteditable spellcheck="false">03</div><div class="pl-h" contenteditable spellcheck="false">הלבן הוא חלק מהאות</div><p contenteditable spellcheck="false">הרווח שבתוך האות ובין האותיות חשוב כמו הקו עצמו. בלעדיו המילה נסגרת.</p></div>
-      <div class="pl-it" style="left:5.00cqw;top:26.67cqw"><div class="pl-n" contenteditable spellcheck="false">04</div><div class="pl-h" contenteditable spellcheck="false">בודקים בגדול ובקטן</div><p contenteditable spellcheck="false">אות שנראית טוב על שלט ענק צריכה לעבוד גם בכיתוב קטן על מסך של טלפון.</p></div>
-      <div class="pl-it" style="left:28.33cqw;top:47.67cqw"><div class="pl-n" contenteditable spellcheck="false">05</div><div class="pl-h" contenteditable spellcheck="false">שואלים שאלות</div><p contenteditable spellcheck="false">למה הקו נגמר כאן? למה דווקא הזווית הזו? כל החלטה בפונט צריכה תשובה.</p></div>
-      <div class="pl-it" style="left:5.00cqw;top:47.67cqw"><div class="pl-n" contenteditable spellcheck="false">06</div><div class="pl-h" contenteditable spellcheck="false">משאירים מקום לטעות</div><p contenteditable spellcheck="false">לא כל ניסיון מצליח. לפעמים דווקא הסקיצה הלא נכונה מובילה לצורה הנכונה.</p></div>
-      <h1 class="pl-big hl" contenteditable spellcheck="false">פונט<br>וריאבלי</h1>
-      <div class="pl-low" contenteditable spellcheck="false">בעברית</div>
-      <div class="pl-logo" contenteditable spellcheck="false"><span style="font-weight:200">אקסטרה לייט</span><br><span style="font-weight:300">לייט</span><br><span style="font-weight:400">רגולר</span><br><span style="font-weight:700">בולד</span></div>
-    </article>
-
-    <!-- אתר: מאפייה -->
-    <article class="piece p-web" data-name="אתר" data-w="400" data-rest="25,52,46">
-      <div class="w-bar"><i></i><i></i><i></i><span>מאפה-שחר.קום</span></div>
-      <div class="w-page">
-        <nav class="w-nav"><b contenteditable spellcheck="false">מאפה שחר</b><span contenteditable spellcheck="false">לחמים</span><span contenteditable spellcheck="false">מאפים</span><span contenteditable spellcheck="false">סניפים</span><span class="w-cart" contenteditable spellcheck="false">סל (2)</span></nav>
-        <div class="w-hero">
-          <h1 class="hl" contenteditable spellcheck="false">לחם שאופים<br>בזמן שאתם<br>ישנים.</h1>
-          <div class="w-side">
-            <p contenteditable spellcheck="false">מחמצת בת שמונה שנים, קמח מטחנה קטנה בגליל, ותנור אבן שנדלק כל לילה בשתיים.</p>
-            <span class="w-btn" contenteditable spellcheck="false">להזמנה לבוקר</span>
-          </div>
-        </div>
-        <div class="w-strip"><span contenteditable spellcheck="false">שיפון מלא</span><span contenteditable spellcheck="false">חלה מתוקה</span><span contenteditable spellcheck="false">כוסמין ודבש</span><span contenteditable spellcheck="false">כפרי לבן</span></div>
-      </div>
-    </article>
-
-    <!-- פוסט לסושיאל -->
-    <article class="piece p-soc" data-name="פוסט לסושיאל" data-w="700" data-rest="8,40,40">
-      <div class="s-top"><span class="s-av">ז</span><b contenteditable spellcheck="false">זלדה.פונט</b><span contenteditable spellcheck="false">לפני שעה</span></div>
-      <h1 class="hl" contenteditable spellcheck="false">כל אות<br>היא החלטה<br>קטנה.</h1>
-      <div class="s-bot"><span contenteditable spellcheck="false">4 משקלים · ציר אחד</span><span contenteditable spellcheck="false">1/5</span></div>
-    </article>
-
-    <!-- פוסטר אירוע -->
-    <article class="piece p-fest" data-name="פוסטר אירוע" data-w="700" data-rest="65,48,60">
-      <div class="f-top"><span contenteditable spellcheck="false">שבוע האות העברית</span><span contenteditable spellcheck="false">מהדורה 03</span></div>
-      <h1 class="hl f-num" dir="ltr" contenteditable spellcheck="false">12—<br>14</h1>
-      <div class="f-mo" contenteditable spellcheck="false">ביוני, בנמל יפו</div>
-      <div class="f-grid">
-        <div><b contenteditable spellcheck="false">הרצאות</b><span contenteditable spellcheck="false">שש שיחות על אות עברית, מהקולמוס ועד המסך.</span></div>
-        <div><b contenteditable spellcheck="false">סדנאות</b><span contenteditable spellcheck="false">כותבים, גוזרים ומדפיסים. בלי ניסיון קודם.</span></div>
-        <div><b contenteditable spellcheck="false">תערוכה</b><span contenteditable spellcheck="false">מאה שלטי רחוב שנאספו בשלוש ערים.</span></div>
-        <div><b contenteditable spellcheck="false">מסיבה</b><span contenteditable spellcheck="false">ביום חמישי, עד שהאותיות נגמרות.</span></div>
-      </div>
-      <div class="f-bot"><span contenteditable spellcheck="false">כניסה חופשית</span><span contenteditable spellcheck="false">מחסן 2, נמל יפו</span></div>
-    </article>
-
-    <!-- אריזה: קופסת דגני בוקר -->
-    <article class="piece p-box" data-name="אריזה" data-w="700" data-rest="82,54,58">
-      <div class="b-3d">
-        <div class="b-front">
-          <div class="b-brand" contenteditable spellcheck="false">בוקרון</div>
-          <div class="b-badge"><span contenteditable spellcheck="false">חדש!<br>פחות<br>סוכר</span></div>
-          <h1 class="hl" contenteditable spellcheck="false">קראנץ׳</h1>
-          <div class="b-sub" contenteditable spellcheck="false">פתיתי תירס פריכים<br>עם דבש ושקדים</div>
-          <div class="b-bowl"><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="b-w" contenteditable spellcheck="false">500 גרם</div>
-        </div>
-        <div class="b-side">
-          <div class="b-st" contenteditable spellcheck="false">ערכים תזונתיים<br>ל־100 גרם</div>
-          <div class="b-row"><span contenteditable spellcheck="false">אנרגיה</span><span contenteditable spellcheck="false">380</span></div>
-          <div class="b-row"><span contenteditable spellcheck="false">חלבונים</span><span contenteditable spellcheck="false">8</span></div>
-          <div class="b-row"><span contenteditable spellcheck="false">פחמימות</span><span contenteditable spellcheck="false">78</span></div>
-          <div class="b-row"><span contenteditable spellcheck="false">סוכרים</span><span contenteditable spellcheck="false">9</span></div>
-          <div class="b-row"><span contenteditable spellcheck="false">שומנים</span><span contenteditable spellcheck="false">4</span></div>
-          <div class="b-row"><span contenteditable spellcheck="false">נתרן</span><span contenteditable spellcheck="false">210</span></div>
-        </div>
-      </div>
-    </article>
-
-    <!-- אפליקציה -->
-    <article class="piece p-ph" data-name="אפליקציה" data-w="700" data-rest="96,47,66">
-      <div class="ph-scr">
-        <div class="ph-st"><span>9:41</span><span class="ph-isl"></span><span>100%</span></div>
-        <div class="ph-k" contenteditable spellcheck="false">רדיו זלדה · עכשיו</div>
-        <h1 class="hl" contenteditable spellcheck="false">שירים<br>לנסיעה<br>ארוכה</h1>
-        <p class="ph-d" contenteditable spellcheck="false">שעה ועשרים של שירים שקטים, לכביש שלא נגמר.</p>
-        <ol class="ph-list">
-          <li><span>01</span><b contenteditable spellcheck="false">חול ים</b><i>3:42</i></li>
-          <li><span>02</span><b contenteditable spellcheck="false">רחוב הנביאים</b><i>4:10</i></li>
-          <li><span>03</span><b contenteditable spellcheck="false">אור ראשון</b><i>2:58</i></li>
-          <li><span>04</span><b contenteditable spellcheck="false">שתי דקות שקט</b><i>2:00</i></li>
-          <li><span>05</span><b contenteditable spellcheck="false">הביתה</b><i>5:21</i></li>
-        </ol>
-        <div class="ph-play"><span class="ph-btn" aria-hidden="true"></span><div><b contenteditable spellcheck="false">חול ים</b><span contenteditable spellcheck="false">מתנגן עכשיו</span></div></div>
-      </div>
-    </article>
-
+<main class="shell">
+  <div class="space" id="space">
+    <div class="veil" id="veil"></div>
+    <button class="close" id="close" aria-label="חזרה לכל העיצובים"></button>
   </div>
-
-  <div class="dock" id="dock">
-    <p class="hint">לחצו על טקסט כדי לכתוב משהו אחר</p>
-    <div class="steps" id="pgSteps" role="tablist" aria-label="בחירת עיצוב"></div>
-    <div class="knobs">
-      <label>יחס<input class="slider" id="pgK" type="range" min="80" max="120" value="100" aria-label="יחס בין הכותרת לשאר"></label>
-      <label>משקל<input class="slider" id="pgW" type="range" min="200" max="700" value="400" aria-label="משקל הכותרת"></label>
-      <button class="chip" id="pgReset">איפוס</button>
-    </div>
+  <div class="dock">
+    <p class="hint" id="hint">גררו או גללו כדי לעבור · לחצו על עיצוב כדי להתמקד</p>
+    <div class="steps" id="steps" role="tablist" aria-label="בחירת עיצוב"></div>
+    <div></div>
   </div>
 </main>
 
 <script src="js/common.js"></script>
-<script src="js/playground.js?v=4"></script>
+<script>
+(function () {
+  const space = document.getElementById("space"), veil = document.getElementById("veil");
+  const steps = document.getElementById("steps"), hint = document.getElementById("hint"), closeBtn = document.getElementById("close");
+  // placeholders: [label, aspect (w/h), colour]
+  const SPEC = [["פוסטר", 3 / 4.4, "#ffffff"], ["אתר", 16 / 10, "#ffffff"], ["פוסט", 1, "#ffffff"], ["פוסטר אירוע", 3 / 4, "#ffffff"],
+                ["אריזה", 4 / 5, "#ffffff"], ["כרטיס", 1.6, "#ffffff"], ["שלט", 2 / 3, "#ffffff"]];
+  const n = SPEC.length;
+  const cards = SPEC.map(([name, ar, col], i) => {
+    const el = document.createElement("div");
+    el.className = "card"; el.style.background = col;
+    el.innerHTML = `<b>${String(i + 1).padStart(2, "0")}</b><span>${name}</span>`;
+    space.append(el);
+    const dot = document.createElement("button");
+    dot.setAttribute("role", "tab"); dot.setAttribute("aria-label", name);
+    dot.addEventListener("click", () => go(i));
+    steps.append(dot);
+    return { el, ar, f: 0, phase: i * 1.7, seed: (i * 37) % 11 };
+  });
+
+  // state: pos = which design sits in the middle (float), focus = index in focus or -1
+  let pos = 0, target = 0, focus = -1, veilA = 0, W = 0, H = 0, base = 0;
+  const wrap = (d) => ((d % n) + n + n / 2) % n - n / 2;     // shortest way round the loop
+  function size() {
+    W = space.clientWidth; H = space.clientHeight;
+    base = Math.min(H * .46, W * .3);                          // typical card size when nothing is in focus
+    // same area for every card, whatever its shape, so a wide site doesn't swallow the row
+    cards.forEach((c) => { c.w = base * Math.sqrt(c.ar); c.h = base / Math.sqrt(c.ar); c.el.style.width = c.w + "px"; c.el.style.height = c.h + "px"; c.el.style.marginLeft = -c.w / 2 + "px"; c.el.style.marginTop = -c.h / 2 + "px"; });
+  }
+  addEventListener("resize", size); size();
+
+  function go(i, keepFocus) {
+    const d = wrap(i - target); target += d;                   // move the short way
+    if (focus >= 0 || keepFocus) focus = ((i % n) + n) % n;
+    sync();
+  }
+  function setFocus(i) { focus = i; if (i >= 0) go(i, true); sync(); }
+  function sync() {
+    const cur = ((Math.round(target) % n) + n) % n;
+    [...steps.children].forEach((d, j) => d.setAttribute("aria-selected", j === cur));
+    veil.classList.toggle("hit", focus >= 0); closeBtn.classList.toggle("show", focus >= 0);
+    cards.forEach((c, j) => c.el.classList.toggle("on", j === focus));
+    hint.textContent = focus >= 0 ? "גררו, גללו או לחצו על העיצוב הבא · לחיצה במקום ריק יוצאת" : "גררו או גללו כדי לעבור · לחצו על עיצוב כדי להתמקד";
+  }
+
+  // ── input: click, drag, wheel, keys ──
+  let drag = null, wheelT = 0;
+  // which card is under the pointer (the veil sits on top in focus mode, so test by position)
+  function cardAt(x, y) {
+    const order = cards.map((c, i) => [i, +c.el.style.zIndex || 0]).sort((a, b) => b[1] - a[1]);
+    for (const [i] of order) { const r = cards[i].el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && +cards[i].el.style.opacity !== 0) return i; }
+    return -1;
+  }
+  const step = () => (focus >= 0 ? W * .44 : base * .9);      // drag distance for one design
+  space.addEventListener("pointerdown", (e) => {
+    if (e.target === closeBtn) return;
+    drag = { x: e.clientX, start: target, moved: false, card: cardAt(e.clientX, e.clientY) };
+    space.setPointerCapture(e.pointerId);
+  });
+  space.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 6) { drag.moved = true; space.classList.add("dragging"); }
+    if (drag.moved) target = drag.start + dx / step();          // RTL: drag right brings the next one
+  });
+  space.addEventListener("pointerup", () => {
+    if (!drag) return;
+    space.classList.remove("dragging");
+    if (drag.moved) { target = Math.round(target); if (focus >= 0) focus = ((target % n) + n) % n; }
+    else if (drag.card >= 0) { if (drag.card !== focus) setFocus(drag.card); }   // a design at the side: straight to it
+    else if (focus >= 0) setFocus(-1);                                           // empty space: back to all
+    drag = null; sync();
+  });
+  space.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    target += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY) / (focus >= 0 ? 900 : 500);
+    clearTimeout(wheelT); wheelT = setTimeout(() => { target = Math.round(target); if (focus >= 0) focus = ((target % n) + n) % n; sync(); }, 140);
+  }, { passive: false });
+  closeBtn.addEventListener("click", () => setFocus(-1));
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setFocus(-1);
+    if (e.key === "ArrowLeft") go(Math.round(target) + 1);
+    if (e.key === "ArrowRight") go(Math.round(target) - 1);
+    if (e.key === "Enter" && focus < 0) setFocus(((Math.round(target) % n) + n) % n);
+  });
+
+  // ── one loop draws everything; every value eases toward its target ──
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let last = performance.now(), t = 0;
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+    const ease = (k) => 1 - Math.exp(-k * dt);                  // frame-rate independent smoothing
+    pos += (target - pos) * ease(7);
+    veilA += ((focus >= 0 ? 1 : 0) - veilA) * ease(6);
+    veil.style.opacity = veilA.toFixed(3);
+    const gap = base * 1.02;
+    cards.forEach((c, i) => {
+      c.f += ((i === focus ? 1 : 0) - c.f) * ease(6.5);
+      const d = wrap(i - pos), ad = Math.abs(d);
+      // resting place on the carousel: RTL, the next design waits on the left
+      // in focus the neighbours move out to peek in from the edges, ready to be clicked
+      let x = -d * (gap + (W * .44 - gap) * veilA), y = 0, r = 0, s = 1 - Math.min(ad, 3) * .07;
+      if (!still) {                                              // drifting in space, calmer while something is in focus
+        const calm = 1 - veilA * .85;
+        y += Math.sin(t * .55 + c.phase) * base * .025 * calm;
+        x += Math.sin(t * .37 + c.phase * 1.3) * base * .02 * calm;
+        r += Math.sin(t * .3 + c.seed) * .9 * calm;
+      }
+      s *= 1 - veilA * .06 * (1 - c.f);
+      // in focus: to the centre, large, straight
+      const big = Math.min((H * .82) / c.h, (W * .5) / c.w);
+      x *= 1 - c.f; y *= 1 - c.f; r *= 1 - c.f;
+      s = s + (big - s) * c.f;
+      c.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+      c.el.style.zIndex = c.f > .5 || i === focus ? 60 : 40 - Math.round(ad * 4);
+      c.el.style.opacity = ad > 3.2 ? Math.max(0, 1 - (ad - 3.2)) : 1;
+    });
+    requestAnimationFrame(frame);
+  }
+  sync();
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
